@@ -227,7 +227,9 @@ function BlueprintCanvas({ blueprint }: { blueprint: StoredBlueprint }) {
           </span>
         </div>
       </div>
-      <Suspense fallback={<div className="px-6 py-20 text-sm text-muted-foreground">Loading editor…</div>}>
+      <Suspense
+        fallback={<div className="px-6 py-20 text-sm text-muted-foreground">Loading editor…</div>}
+      >
         <LiveEditor
           key={blueprint._id}
           blocks={blocks}
