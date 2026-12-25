@@ -84,6 +84,17 @@ describe("store", () => {
     expect(next.site.ownerId).toBeTruthy();
   });
 
+  test("caps local revisions so the workspace cannot grow without bound", () => {
+    const created = addPage(emptyState(), { title: "Home", slug: "home" });
+    let state = created.next;
+    for (let i = 0; i < 50; i++) {
+      state = updatePage(state, created.id, {
+        content: { blocks: [createBlock("hero")] },
+      });
+    }
+    expect(state.revisions).toHaveLength(40);
+  });
+
   test("stores a split-test variant against a page", () => {
     const created = addPage(emptyState(), { title: "Home", slug: "home" });
     const withVariant = addVariant(created.next, {

@@ -623,7 +623,10 @@ export function addRevision(
     createdBy: actor(state),
     createdAt: created,
   };
-  return { next: { ...state, revisions: [revision, ...state.revisions] }, id };
+  return {
+    next: { ...state, revisions: [revision, ...state.revisions].slice(0, REVISION_LIMIT) },
+    id,
+  };
 }
 
 /**
@@ -1090,6 +1093,7 @@ function hydrateCollections(state: HMSState): HMSState {
 }
 
 export const STORAGE_KEY = "hms.v1";
+export const REVISION_LIMIT = 40;
 
 /**
  * Load state
@@ -1102,7 +1106,10 @@ export function loadState(storage: Pick<Storage, "getItem">): HMSState {
   try {
     const parsed = JSON.parse(raw) as HMSState;
     if (!parsed?.site || !Array.isArray(parsed.pages)) return seedState();
-    return ensureLibrary(parsed);
+    return ensureLibrary({
+      ...parsed,
+      revisions: (parsed.revisions ?? []).slice(0, REVISION_LIMIT),
+    });
   } catch {
     return seedState();
   }
