@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { BlockRenderer } from "@/components/builder/block-renderer";
 import { DocumentBodyProvider, useSetDynamicDocument } from "@/components/builder/dynamic-context";
@@ -13,7 +13,7 @@ import {
   parseTerms,
   pickTemplate,
 } from "@/lib/blueprints";
-import { LiveEditor, useDebouncedBlocks } from "@/components/builder/live-editor";
+import { useDebouncedBlocks } from "@/hooks/use-debounced-blocks";
 import type { DynamicDocument } from "@/lib/dynamic";
 import { Button } from "@/components/ui/button";
 import { useEditDoc } from "@/components/site/edit-doc";
@@ -30,6 +30,10 @@ import {
   type Block,
 } from "@/lib/content";
 import { toast } from "@/components/ui/lib";
+
+const LiveEditor = lazy(() =>
+  import("@/components/builder/live-editor").then((mod) => ({ default: mod.LiveEditor })),
+);
 
 function useEditing() {
   const [params] = useSearchParams();
@@ -83,7 +87,11 @@ function EditableDocument({
   }, [resolvedDocument, setDocument]);
 
   if (editing) {
-    return <LiveEditor key={entityId} blocks={blocks} onChange={setBlocks} />;
+    return (
+      <Suspense fallback={<div className="text-sm text-muted-foreground">Loading editor…</div>}>
+        <LiveEditor key={entityId} blocks={blocks} onChange={setBlocks} />
+      </Suspense>
+    );
   }
   return <BlockRenderer blocks={blocks} />;
 }

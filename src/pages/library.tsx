@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { BoxesIcon, PlusIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LiveEditor, useDebouncedBlocks } from "@/components/builder/live-editor";
+import { useDebouncedBlocks } from "@/hooks/use-debounced-blocks";
 import { useHMS } from "@/hooks/use-hms";
 import { modeForKind, type BlueprintKind, type TemplateSurface } from "@/lib/blueprints";
 import { managePath } from "@/lib/content";
 import { toast } from "@/components/ui/lib";
 import type { StoredBlueprint } from "@/lib/store";
+
+const LiveEditor = lazy(() =>
+  import("@/components/builder/live-editor").then((mod) => ({ default: mod.LiveEditor })),
+);
 
 const KINDS: { kind: BlueprintKind; label: string; hint: string }[] = [
   { kind: "form", label: "Forms", hint: "Fields visitors submit" },
@@ -223,12 +227,14 @@ function BlueprintCanvas({ blueprint }: { blueprint: StoredBlueprint }) {
           </span>
         </div>
       </div>
-      <LiveEditor
-        key={blueprint._id}
-        blocks={blocks}
-        onChange={setBlocks}
-        mode={modeForKind(blueprint.kind)}
-      />
+      <Suspense fallback={<div className="px-6 py-20 text-sm text-muted-foreground">Loading editor…</div>}>
+        <LiveEditor
+          key={blueprint._id}
+          blocks={blocks}
+          onChange={setBlocks}
+          mode={modeForKind(blueprint.kind)}
+        />
+      </Suspense>
     </div>
   );
 }
