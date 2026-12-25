@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -32,7 +33,6 @@ import {
   removeProduct,
   removeVariant,
   restoreRevision,
-  saveState,
   seedState,
   updateBlueprint,
   updateContentType,
@@ -57,6 +57,7 @@ import {
 } from "@/lib/store";
 import type { BlueprintKind, ContentField, TemplateSurface } from "@/lib/blueprints";
 import { useHMSAuth } from "@/hooks/use-hms-auth";
+import { createLocalPersister } from "@/lib/persist";
 
 type PagePatch = Partial<Pick<StoredPage, "title" | "slug" | "status" | "content" | "meta">>;
 type PostPatch = Partial<
@@ -351,11 +352,23 @@ function LocalDataProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return seedState();
     return loadState(window.localStorage);
   });
+  const persister = useRef(
+    typeof window === "undefined" ? null : createLocalPersister(window.localStorage),
+  );
+
+  useEffect(() => {
+    persister.current?.schedule(state);
+  }, [state]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    saveState(window.localStorage, state);
-  }, [state]);
+    const flush = () => persister.current?.flush();
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
 
   const value = useMemo<HMSContextValue>(() => {
     return {
