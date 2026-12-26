@@ -11,6 +11,9 @@ node_modules
 convex.json
 dist
 dist-ssr
+coverage
+.vite
+*.tsbuildinfo
 *.local
 .env
 .env.*
