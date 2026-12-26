@@ -68,6 +68,11 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    include: ["src/**/*.test.ts"],
+    isolate: false,
+    pool: "threads",
+  },
   plugins: [
     lazyPlugins(async () => {
       if (process.env.VITEST) return [];
