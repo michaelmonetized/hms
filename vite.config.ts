@@ -83,6 +83,18 @@ export default defineConfig({
       return [react(), tailwindcss()];
     }),
   ],
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "react-dom/client",
+      "react-router-dom",
+      "lucide-react",
+      "convex/react",
+      "@clerk/react",
+      "zod",
+    ],
+  },
   resolve: {
     tsconfigPaths: true,
   },

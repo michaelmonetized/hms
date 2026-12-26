@@ -16,3 +16,14 @@ vp dev is not the same thing as vp run dev.
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+## Fast Agent Commands
+
+- Install offline-first: `vp install -- --frozen-lockfile --prefer-offline`
+- Prefer cached Vite+ tasks over raw commands during iteration:
+  - `vp run check` (cached format + lint + type-check)
+  - `vp run test` (cached Vitest run; single file: `vp test run src/lib/<file>.test.ts`)
+  - `vp run typecheck` (cached incremental `tsgo -b`)
+  - `vp run build` (cached `tsgo -b` + `vp build`)
+  - `vp run verify` (runs `check`, `test`, and `build` in parallel with cache sharing)
+- Clear the task cache only if needed: `vp cache clean`
