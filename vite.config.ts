@@ -1,12 +1,11 @@
 import { defineConfig, lazyPlugins } from "vite-plus";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   fmt: {
-    ignorePatterns: ["convex/_generated/**"],
+    ignorePatterns: ["convex/_generated/**", "dist/**"],
   },
   lint: {
+    ignorePatterns: ["convex/**", "dist/**"],
     plugins: ["react", "typescript", "oxc"],
     rules: {
       "react/rules-of-hooks": "error",
@@ -27,20 +26,58 @@ export default defineConfig({
           ],
         },
       ],
-      "vite-plus/prefer-vite-plus-imports": "error",
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "vitest",
+              message: "Use 'vite-plus/test' instead of 'vitest' in Vite+ projects.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["vitest/*", "@vitest/*"],
+              message: "Use 'vite-plus/test/*' instead of vitest packages in Vite+ projects.",
+            },
+          ],
+        },
+      ],
     },
     options: {
       typeAware: true,
       typeCheck: true,
     },
-    jsPlugins: [
-      {
-        name: "vite-plus",
-        specifier: "vite-plus/oxlint-plugin",
-      },
-    ],
   },
-  plugins: [lazyPlugins(() => [react()]), tailwindcss()],
+  run: {
+    cache: {
+      scripts: true,
+      tasks: true,
+    },
+    tasks: {
+      check: "vp check",
+      typecheck: {
+        command: "tsgo -b",
+        input: [{ auto: true }, "!**/*.tsbuildinfo"],
+        output: [{ auto: true }, "!**/*.tsbuildinfo"],
+      },
+      verify: {
+        command: "true",
+        dependsOn: ["check", "test", "build"],
+        cache: false,
+      },
+    },
+  },
+  plugins: [
+    lazyPlugins(async () => {
+      if (process.env.VITEST) return [];
+      const [{ default: react }, { default: tailwindcss }] = await Promise.all([
+        import("@vitejs/plugin-react"),
+        import("@tailwindcss/vite"),
+      ]);
+      return [react(), tailwindcss()];
+    }),
+  ],
   resolve: {
     tsconfigPaths: true,
   },
